@@ -20,12 +20,6 @@ RUN apk update && apk add --no-cache git perl
 RUN git clone https://github.com/Afilmory/Afilmory --depth 1 .
 COPY config.json ./
 COPY builder.config.ts ./
-COPY .env ./
-
-ARG S3_ACCESS_KEY_ID
-ARG S3_SECRET_ACCESS_KEY
-ARG GIT_TOKEN
-ARG PG_CONNECTION_STRING
 
 RUN sh ./scripts/preinstall.sh
 # Install all dependencies
@@ -33,7 +27,11 @@ RUN pnpm install --frozen-lockfile
 
 # Build the app.
 # The build script in the ssr package.json handles building the web app first.
-RUN pnpm --filter=@afilmory/ssr build
+RUN --mount=type=secret,id=s3-key-id,env=S3_ACCESS_KEY_ID \
+    --mount=type=secret,id=s3-secret-key,env=S3_SECRET_ACCESS_KEY \
+    --mount=type=secret,id=git-token,env=GIT_TOKEN \
+    --mount=type=secret,id=pg-connection-string,env=PG_CONNECTION_STRING \
+    pnpm --filter=@afilmory/ssr build
 
 # -----------------
 # Runner stage

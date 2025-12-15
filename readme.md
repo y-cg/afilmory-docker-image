@@ -90,7 +90,12 @@ GIT_TOKEN=
 ### 2. Build Docker Image
 
 ```bash
-docker build -t afilmory .
+docker build \
+    --secret id=s3-key-id,env=S3_ACCESS_KEY_ID \
+    --secret id=s3-secret-key,env=S3_SECRET_ACCESS_KEY \
+    --secret id=git-token,env=GIT_TOKEN \
+    --secret id=pg-connection-string,env=PG_CONNECTION_STRING \
+    .
 ```
 
 ### 3. Run the Container
